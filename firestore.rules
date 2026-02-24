@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Admin doc: user can read ONLY their own (for AuthGate check)
+    match /admins/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // PRODUCTS:
+    // - Customer can read only ACTIVE products
+    // - Admin can read/write all products
+    // - Customer can ONLY decrement stock and optionally set isActive=false when stock hits 0
+    match /products/{docId} {
+      allow read: if isAdmin() || resource.data.isActive == true;
+
+      // admin can do anything
+      allow create, update, delete: if isAdmin();
+
+      // customer stock decrement only (no delete, no other fields)
+      allow update: if isSignedIn()
+        && request.resource.data.diff(resource.data).changedKeys()
+             .hasOnly(['stock', 'isActive'])
+        && request.resource.data.stock is int
+        && request.resource.data.stock >= 0
+        && request.resource.data.stock <= resource.data.stock
+        // customer can only turn isActive OFF, never ON
+        && (request.resource.data.isActive == resource.data.isActive
+            || request.resource.data.isActive == false)
+        // if stock is 0, isActive must be false
+        && (request.resource.data.stock > 0
+            || request.resource.data.isActive == false);
+    }
+
+    // ORDERS:
+    // - Customer can CREATE orders (checkout)
+    // - Customer can READ only their own orders
+    // - Admin can read/update/delete all orders
+    match /orders/{orderId} {
+      allow create: if isSignedIn()
+        && request.resource.data.customerUid == request.auth.uid;
+
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.customerUid == request.auth.uid);
+
+      allow update, delete: if isAdmin();
+    }
+  }
+}

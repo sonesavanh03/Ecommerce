@@ -1,0 +1,29 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "ecommerce-app-9e7a3",
+          "appId": "1:935964420863:android:3a5c884c0e77c1efa6baca",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "ecommerce-app-9e7a3",
+          "configurations": {
+            "android": "1:935964420863:android:3a5c884c0e77c1efa6baca",
+            "ios": "1:935964420863:ios:db4937b41249857ba6baca",
+            "macos": "1:935964420863:ios:db4937b41249857ba6baca",
+            "web": "1:935964420863:web:ff47112a79761648a6baca",
+            "windows": "1:935964420863:web:a221ed295611701aa6baca"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}
